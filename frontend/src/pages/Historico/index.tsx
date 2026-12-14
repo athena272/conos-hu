@@ -59,6 +59,7 @@ export default function Historico() {
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [rows, setRows] = useState(20);
+  const [expandedEventoId, setExpandedEventoId] = useState<number | null>(null);
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -112,6 +113,20 @@ export default function Historico() {
     dataFim,
     searchInput,
   });
+
+  useEffect(() => {
+    setExpandedEventoId(null);
+  }, [acaoFilter, entidadeFilter, dataInicio, dataFim, searchInput, searchQuery, page, rows]);
+
+  useEffect(() => {
+    if (loading) {
+      setExpandedEventoId(null);
+    }
+  }, [loading]);
+
+  const toggleDetalhes = (eventoId: number) => {
+    setExpandedEventoId((current) => (current === eventoId ? null : eventoId));
+  };
 
   const limparFiltros = () => {
     setAcaoFilter(null);
@@ -260,6 +275,7 @@ export default function Historico() {
             />
           </div>
 
+          {/* Sem `cellMemo={false}` o PrimeReact memoriza as células e o botão de detalhes não atualiza. */}
           <DataTable
             value={items}
             size="small"
@@ -272,6 +288,7 @@ export default function Historico() {
             })}
             className="historico-table"
             stripedRows
+            cellMemo={false}
           >
             <Column
               header="Data/Hora"
@@ -299,7 +316,13 @@ export default function Historico() {
             <Column
               header="Detalhes"
               style={{ minWidth: "18rem", maxWidth: "28rem" }}
-              body={(row: Evento) => <EventoDetalhesCell detalhes={row.detalhes} />}
+              body={(row: Evento) => (
+                <EventoDetalhesCell
+                  detalhes={row.detalhes}
+                  expanded={expandedEventoId === row.id}
+                  onToggle={() => toggleDetalhes(row.id)}
+                />
+              )}
             />
           </DataTable>
 
